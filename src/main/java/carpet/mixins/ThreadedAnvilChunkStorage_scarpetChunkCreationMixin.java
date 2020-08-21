@@ -93,6 +93,9 @@ public abstract class ThreadedAnvilChunkStorage_scarpetChunkCreationMixin implem
     protected abstract boolean updateHolderMap();
 
     @Shadow
+    protected abstract Iterable<ChunkHolder> entryIterator();
+
+    @Shadow
     protected abstract CompletableFuture<Either<List<Chunk>, Unloaded>> createChunkRegionFuture(final ChunkPos centerChunk, final int margin, final IntFunction<ChunkStatus> distanceToStatus);
 
     //in method_20617
@@ -423,5 +426,11 @@ public abstract class ThreadedAnvilChunkStorage_scarpetChunkCreationMixin implem
         report.put("relight_time", (int) (System.currentTimeMillis() - relightStart));
 
         return report;
+    }
+
+    @Override
+    public Iterable<ChunkHolder> getChunks()
+    {
+        return this.entryIterator();
     }
 }

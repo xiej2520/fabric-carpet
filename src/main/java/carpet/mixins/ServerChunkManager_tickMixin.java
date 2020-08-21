@@ -1,9 +1,12 @@
 package carpet.mixins;
 
+import carpet.fakes.ThreadedAnvilChunkStorageInterface;
 import carpet.helpers.TickSpeed;
 import carpet.utils.CarpetProfiler;
+import net.minecraft.server.world.ChunkHolder;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.world.ThreadedAnvilChunkStorage;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelProperties;
 import org.spongepowered.asm.mixin.Final;
@@ -21,6 +24,8 @@ public abstract class ServerChunkManager_tickMixin
 {
 
     @Shadow @Final private ServerWorld world;
+
+    @Shadow @Final public ThreadedAnvilChunkStorage threadedAnvilChunkStorage;
 
     CarpetProfiler.ProfilerToken currentSection;
 
@@ -97,8 +102,20 @@ public abstract class ServerChunkManager_tickMixin
     ))
     private LevelGeneratorType skipChunkTicking(LevelProperties levelProperties)
     {
-        if (!TickSpeed.process_entities) return LevelGeneratorType.DEBUG_ALL_BLOCK_STATES;
-        return levelProperties.getGeneratorType();
+        LevelGeneratorType generatorType = levelProperties.getGeneratorType();
+        if (!TickSpeed.process_entities)
+        {
+            if (generatorType != LevelGeneratorType.DEBUG_ALL_BLOCK_STATES)
+            {
+                // vanilla sends block and light changes in the part which is skipped here
+                for (ChunkHolder holder : ((ThreadedAnvilChunkStorageInterface) threadedAnvilChunkStorage).getChunks())
+                {
+                    holder.getEntityTickingFuture().getNow(ChunkHolder.UNLOADED_WORLD_CHUNK).left().ifPresent(holder::flushUpdates);
+                }
+            }
+            return LevelGeneratorType.DEBUG_ALL_BLOCK_STATES;
+        }
+        return generatorType;
     }
 
 }
