@@ -180,9 +180,6 @@
   "rule.tntRandomRange.desc": "設置TNT隨機爆炸範圍為一個固定的值,設為-1以禁用",
   "rule.tntRandomRange.extra.0": "不能設置為負數，除了-1",
 
-  "rule.unloadedEntityFix.name": "未加載實體修復",
-  "rule.unloadedEntityFix.desc": "進入或者被推入未加載區塊的實體不會消失",
-
   "rule.viewDistance.name": "自訂義視野",
   "rule.viewDistance.desc": "改變伺服器端視野距離，設置為0以使用默認值",
   "rule.viewDistance.extra.0": "你必須在0(使用伺服器默認設置)-32取一個整數",
