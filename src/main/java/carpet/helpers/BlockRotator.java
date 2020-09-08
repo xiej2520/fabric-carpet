@@ -2,6 +2,7 @@ package carpet.helpers;
 
 import carpet.fakes.PistonBlockInterface;
 import carpet.CarpetSettings;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.AbstractRedstoneGateBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -18,7 +19,6 @@ import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.ObserverBlock;
 import net.minecraft.block.PistonBlock;
-import net.minecraft.block.RailBlock;
 import net.minecraft.block.RepeaterBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
@@ -286,7 +286,7 @@ public class BlockRotator
         Vec3d hitVec = hit.getPos().subtract(pos.getX(), pos.getY(), pos.getZ());
         Direction facing = hit.getSide();
         BlockState newState = null;
-        if ( (block instanceof GlazedTerracottaBlock) || (block instanceof AbstractRedstoneGateBlock) || (block instanceof RailBlock) ||
+        if ( (block instanceof GlazedTerracottaBlock) || (block instanceof AbstractRedstoneGateBlock) || (block instanceof AbstractRailBlock) ||
              (block instanceof TrapdoorBlock)         || (block instanceof LeverBlock)         || (block instanceof FenceGateBlock))
         {
             newState = state.rotate(BlockRotation.CLOCKWISE_90);
