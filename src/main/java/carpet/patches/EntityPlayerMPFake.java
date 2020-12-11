@@ -12,6 +12,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.HungerManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.NetworkSide;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerTask;
@@ -127,8 +128,13 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
     @Override
     public void kill()
     {
+        kill(Messenger.s("Killed"));
+    }
+
+    public void kill(Text reason)
+    {
         this.server.send(new ServerTask(this.server.getTicks(), () -> {
-            this.networkHandler.onDisconnected(Messenger.s("Killed"));
+            this.networkHandler.onDisconnected(reason);
         }));
     }
 
@@ -162,10 +168,11 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
     @Override
     public void onDeath(DamageSource cause)
     {
+        Text reason = getDamageTracker().getDeathMessage(); // the next line clears the damage it is made from
         super.onDeath(cause);
         setHealth(20);
         this.hungerManager = new HungerManager();
-        kill();
+        kill(reason);
     }
 
     @Override
