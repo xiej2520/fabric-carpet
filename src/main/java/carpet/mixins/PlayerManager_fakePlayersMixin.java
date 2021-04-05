@@ -1,6 +1,7 @@
 package carpet.mixins;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.server.network.ServerPlayerInteractionManager;
@@ -17,6 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import carpet.patches.NetHandlerPlayServerFake;
@@ -54,6 +56,14 @@ public abstract class PlayerManager_fakePlayersMixin
         {
             return new ServerPlayNetworkHandler(this.server, clientConnection, playerIn);
         }
+    }
+
+    // the player's mount leaves the world with them
+    @Inject(method = "remove", at = @At("HEAD"))
+    private void shakeOff(ServerPlayerEntity player, CallbackInfo ci)
+    {
+        if (player instanceof EntityPlayerMPFake && player.getRootVehicle() instanceof PlayerEntity)
+            player.stopRiding();
     }
 
     @Redirect(method = "respawnPlayer", at = @At(value = "NEW", target = "net/minecraft/server/network/ServerPlayerEntity"))
