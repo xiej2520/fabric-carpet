@@ -53,6 +53,7 @@
     "VillagerEntity_aiMixin",
 
     "ServerWorld_fakePlayersMixin",
+    "PlayerEntity_fakePlayersMixin",
     "ThrownEnderpearlEntity_fakePlayersMixin",
 
     "ServerPlayNetworkHandler_coreMixin",
