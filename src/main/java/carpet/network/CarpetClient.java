@@ -3,6 +3,7 @@ package carpet.network;
 import carpet.CarpetServer;
 import carpet.CarpetSettings;
 import carpet.script.utils.ShapesRenderer;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -39,7 +40,9 @@ public class CarpetClient
     {
         isServerCarpet = false;
         clientPlayer = null;
-        CarpetServer.disconnect();
+        // a singleplayer server resets the rules itself, after it saved the world with them
+        if (MinecraftClient.getInstance().getServer() == null)
+            CarpetServer.disconnect();
     }
 
     public static void setCarpet()

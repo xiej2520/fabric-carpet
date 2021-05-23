@@ -131,7 +131,12 @@ public class CarpetServer // static for now - easier to handle all around the co
         LoggerRegistry.stopLoggers();
         extensions.forEach(e -> e.onServerClosed(server));
         minecraft_server = null;
-        disconnect();
+        TickSpeed.reset();
+    }
+
+    public static void onServerDoneClosing(MinecraftServer server)
+    {
+        settingsManager.detachServer();
     }
 
     public static void registerExtensionLoggers()
