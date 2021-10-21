@@ -44,14 +44,16 @@ public class ExplosionLogHelper
 
     public void onExplosionDone(long gametime)
     {
-        List<BaseText> messages = new ArrayList<>();
+        List<BaseText> header = new ArrayList<>();
         if (!(lastGametime == gametime)){
             explosionCountInCurretGT = 0;
             lastGametime = gametime;
-            messages.add(c("wb tick : ", "d " + gametime));
+            header.add(c("wb tick : ", "d " + gametime));
         }
         explosionCountInCurretGT++;
         LoggerRegistry.getLogger("explosions").log( (option) -> {
+            // one list per option. Carpet TIS Addition mixes into this lambda, its captures have to stay the same
+            List<BaseText> messages = new ArrayList<>(header);
             if ("brief".equals(option))
             {
                 messages.add( c("d #" + explosionCountInCurretGT,"gb ->",
