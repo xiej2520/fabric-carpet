@@ -18,7 +18,9 @@ public abstract class ClientPlayNetworkHandlerMixin
 {
     @Shadow private MinecraftClient client;
 
-    @Inject(method = "onCustomPayload", at = @At("HEAD"), cancellable = true)
+    // after vanilla's switch to the main thread
+    @Inject(method = "onCustomPayload", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/packet/s2c/play/CustomPayloadS2CPacket;getChannel()Lnet/minecraft/util/Identifier;"), cancellable = true)
     private void onOnCustomPayload(CustomPayloadS2CPacket packet, CallbackInfo ci)
     {
         if (CarpetClient.CARPET_CHANNEL.equals(packet.getChannel()))
