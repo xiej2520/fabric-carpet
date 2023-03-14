@@ -94,6 +94,13 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
         return playerShadow;
     }
 
+    public static EntityPlayerMPFake respawnFake(MinecraftServer server, ServerWorld worldIn, GameProfile profile, ServerPlayerInteractionManager interactionManagerIn, boolean shadow)
+    {
+        EntityPlayerMPFake instance = new EntityPlayerMPFake(server, worldIn, profile, interactionManagerIn, shadow);
+        instance.stepHeight = 0.6F;
+        return instance;
+    }
+
     private EntityPlayerMPFake(MinecraftServer server, ServerWorld worldIn, GameProfile profile, ServerPlayerInteractionManager interactionManagerIn, boolean shadow)
     {
         super(server, worldIn, profile, interactionManagerIn);

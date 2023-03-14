@@ -3,11 +3,14 @@ package carpet.mixins;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.server.network.ServerPlayerInteractionManager;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.dimension.DimensionType;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -51,6 +54,15 @@ public abstract class PlayerManager_fakePlayersMixin
         {
             return new ServerPlayNetworkHandler(this.server, clientConnection, playerIn);
         }
+    }
+
+    @Redirect(method = "respawnPlayer", at = @At(value = "NEW", target = "net/minecraft/server/network/ServerPlayerEntity"))
+    private ServerPlayerEntity makePlayerForRespawn(MinecraftServer server, ServerWorld world, GameProfile profile, ServerPlayerInteractionManager manager,
+                                                    ServerPlayerEntity player, DimensionType dimension, boolean alive)
+    {
+        if (player instanceof EntityPlayerMPFake)
+            return EntityPlayerMPFake.respawnFake(server, world, profile, manager, ((EntityPlayerMPFake) player).isAShadow);
+        return new ServerPlayerEntity(server, world, profile, manager);
     }
 
     @Redirect(method = "createPlayer", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;hasNext()Z"))
