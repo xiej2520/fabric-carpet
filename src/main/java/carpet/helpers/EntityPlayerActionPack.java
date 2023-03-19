@@ -1,6 +1,7 @@
 package carpet.helpers;
 
 import carpet.fakes.ServerPlayerEntityInterface;
+import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.block.BlockState;
 import net.minecraft.command.arguments.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
@@ -231,11 +232,12 @@ public class EntityPlayerActionPack
                 }
             }
         }
-        if (forward != 0.0F)
+        // real players can't control minecarts if these are always set, fake ones don't stop immediately if they aren't
+        if (forward != 0.0F || player instanceof EntityPlayerMPFake)
         {
             player.forwardSpeed = forward*(sneaking?0.3F:1.0F);
         }
-        if (strafing != 0.0F)
+        if (strafing != 0.0F || player instanceof EntityPlayerMPFake)
         {
             player.sidewaysSpeed = strafing*(sneaking?0.3F:1.0F);
         }
