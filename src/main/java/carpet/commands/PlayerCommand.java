@@ -314,6 +314,11 @@ public class PlayerCommand
         catch (CommandSyntaxException ignored) { }
 
         if (sendingPlayer!=player && cantManipulate(context)) return 0;
+        if (player.server.isOwner(player.getGameProfile()))
+        {
+            Messenger.m(context.getSource(), "r Cannot shadow single-player server owner");
+            return 0;
+        }
         EntityPlayerMPFake.createShadow(player.server, player);
         return 1;
     }
