@@ -2376,8 +2376,8 @@ public class CarpetExpression
                 if (diffLocator.fromBlock)
                 {
                     sminx = MathHelper.floor(abs(diffLocator.vec.x - cx));
-                    sminy = MathHelper.floor(abs(diffLocator.vec.y - cx));
-                    sminz = MathHelper.floor(abs(diffLocator.vec.z - cx));
+                    sminy = MathHelper.floor(abs(diffLocator.vec.y - cy));
+                    sminz = MathHelper.floor(abs(diffLocator.vec.z - cz));
                 }
                 else
                 {
@@ -2391,8 +2391,8 @@ public class CarpetExpression
                     if (posDiff.fromBlock)
                     {
                         smaxx = MathHelper.floor(abs(posDiff.vec.x - cx));
-                        smaxy = MathHelper.floor(abs(posDiff.vec.y - cx));
-                        smaxz = MathHelper.floor(abs(posDiff.vec.z - cx));
+                        smaxy = MathHelper.floor(abs(posDiff.vec.y - cy));
+                        smaxz = MathHelper.floor(abs(posDiff.vec.z - cz));
                     }
                     else
                     {
