@@ -1,6 +1,5 @@
 package carpet.mixins;
 
-import carpet.helpers.OptimizedExplosion;
 import carpet.CarpetSettings;
 import carpet.logging.LoggerRegistry;
 import carpet.logging.logHelpers.ExplosionLogHelper;
@@ -20,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.Random;
 
 @Mixin(value = Explosion.class)
 public abstract class ExplosionMixin
@@ -32,19 +32,7 @@ public abstract class ExplosionMixin
 
     private ExplosionLogHelper eLogger;
 
-    @Inject(method = "collectBlocksAndDamageEntities", at = @At("HEAD"),
-            cancellable = true)
-    private void onExplosionA(CallbackInfo ci)
-    {
-        if (CarpetSettings.optimizedTNT)
-        {
-            OptimizedExplosion.doExplosionA((Explosion) (Object) this, eLogger);
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "affectWorld", at = @At("HEAD"),
-            cancellable = true)
+    @Inject(method = "affectWorld", at = @At("HEAD"))
     private void onExplosionB(boolean spawnParticles, CallbackInfo ci)
     {
         if (eLogger != null)
@@ -56,11 +44,6 @@ public abstract class ExplosionMixin
         {
             affectedBlocks.clear();
         }
-        if (CarpetSettings.optimizedTNT)
-        {
-            OptimizedExplosion.doExplosionB((Explosion) (Object) this, spawnParticles);
-            ci.cancel();
-        }
     }
     //optional due to Overwrite in Lithium
     //should kill most checks if no block damage is requested
@@ -70,6 +53,15 @@ public abstract class ExplosionMixin
     {
         if (CarpetSettings.explosionNoBlockDamage) return Blocks.BEDROCK.getDefaultState();
         return world.getBlockState(pos);
+    }
+
+    //optional due to Overwrite in Lithium
+    @Redirect(method = "collectBlocksAndDamageEntities", require = 0, at = @At(value = "INVOKE",
+            target = "Ljava/util/Random;nextFloat()F"))
+    private float fixedTntRandomRange(Random random)
+    {
+        float rand = random.nextFloat();
+        return CarpetSettings.tntRandomRange >= 0 ? (float) CarpetSettings.tntRandomRange : rand;
     }
 
     @Inject(method = "<init>(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;DDDFZLnet/minecraft/world/explosion/Explosion$DestructionType;)V",

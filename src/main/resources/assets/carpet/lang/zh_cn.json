@@ -118,9 +118,6 @@
   "rule.onePlayerSleeping.name": "单个玩家睡觉",
   "rule.onePlayerSleeping.desc": "服务器里一个玩家睡觉即可跳过夜晚",
 
-  "rule.optimizedTNT.name": "TNT优化",
-  "rule.optimizedTNT.desc": "TNT在相同的地点或在流体里，爆炸造成更小的延迟",
-
   "rule.persistentParrots.name": "鹦鹉停留",
   "rule.persistentParrots.desc": "鹦鹉不会离开你的肩膀，除非你受到伤害",
 
@@ -177,8 +174,7 @@
   
   "rule.tntRandomRange.name": "TNT爆炸范围设置",
   "rule.tntRandomRange.desc": "设置TNT随机爆炸范围为一个固定的值，设为-1以禁用",
-  "rule.tntRandomRange.extra.0": "必须启用TNT优化功能",
-  "rule.tntRandomRange.extra.1": "不能为负值，除了-1",
+  "rule.tntRandomRange.extra.0": "不能为负值，除了-1",
   
   "rule.unloadedEntityFix.name": "未加载实体修复",
   "rule.unloadedEntityFix.desc": "进入或者被推入未加载区块的实体不会消失",

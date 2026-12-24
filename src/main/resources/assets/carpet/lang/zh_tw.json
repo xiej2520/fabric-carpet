@@ -122,9 +122,6 @@
   "rule.onePlayerSleeping.name": "單個玩家睡覺跳過夜晚",
   "rule.onePlayerSleeping.desc": "只要伺服器中其中一人睡覺即可跳過全伺服器夜晚",
 
-  "rule.optimizedTNT.name": "TNT優化",
-  "rule.optimizedTNT.desc": "tnt在相同位置或者在流體裡，爆炸將造成更低延遲",
-
   "rule.persistentParrots.name": "鸚鵡停留",
   "rule.persistentParrots.desc": "鸚鵡不會離開你的肩膀，除非你受到傷害",
 
@@ -181,8 +178,7 @@
 
   "rule.tntRandomRange.name": "TNT爆炸範圍設置",
   "rule.tntRandomRange.desc": "設置TNT隨機爆炸範圍為一個固定的值,設為-1以禁用",
-  "rule.tntRandomRange.extra.0": "必須啟用optimizedTNT功能",
-  "rule.tntRandomRange.extra.1": "不能設置為負數，除了-1",
+  "rule.tntRandomRange.extra.0": "不能設置為負數，除了-1",
 
   "rule.unloadedEntityFix.name": "未加載實體修復",
   "rule.unloadedEntityFix.desc": "進入或者被推入未加載區塊的實體不會消失",

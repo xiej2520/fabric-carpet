@@ -145,24 +145,19 @@ public class CarpetSettings
     @Rule( desc = "Removes random TNT momentum when primed", category = {CREATIVE, TNT} )
     public static boolean tntPrimerMomentumRemoved = false;
 
-    @Rule( desc = "TNT causes less lag when exploding in the same spot and in liquids", category = TNT)
+    @Rule( desc = "Does nothing", category = TNT, validate = AlwaysOffValidator.class )
     public static boolean optimizedTNT = false;
 
-    private static class CheckOptimizedTntEnabledValidator<T> extends Validator<T>
-    {
+    private static class AlwaysOffValidator extends Validator<Boolean> {
+        // Carpet TIS Addition's optimizedTNTHighPriority would call the removed code if optimizedTNT was on
         @Override
-        public T validate(ServerCommandSource source, ParsedRule<T> currentRule, T newValue, String string) {
-            return optimizedTNT || currentRule.defaultValue.equals(newValue) ? newValue : null;
-        }
-
-        @Override
-        public String description() {
-            return "optimizedTNT must be enabled";
+        public Boolean validate(ServerCommandSource source, ParsedRule<Boolean> currentRule, Boolean newValue, String string) {
+            return false;
         }
     }
 
     @Rule( desc = "Sets the tnt random explosion range to a fixed value", category = TNT, options = "-1", strict = false,
-            validate = {CheckOptimizedTntEnabledValidator.class, TNTRandomRangeValidator.class}, extra = "Set to -1 for default behavior")
+            validate = TNTRandomRangeValidator.class, extra = "Set to -1 for default behavior")
     public static double tntRandomRange = -1;
 
     private static class TNTRandomRangeValidator extends Validator<Double> {
