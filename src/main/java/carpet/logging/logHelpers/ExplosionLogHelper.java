@@ -51,40 +51,43 @@ public class ExplosionLogHelper
             header.add(c("wb tick : ", "d " + gametime));
         }
         explosionCountInCurretGT++;
-        LoggerRegistry.getLogger("explosions").log( (option) -> {
-            // one list per option. Carpet TIS Addition mixes into this lambda, its captures have to stay the same
-            List<BaseText> messages = new ArrayList<>(header);
-            if ("brief".equals(option))
+        LoggerRegistry.getLogger("explosions").log( (option) -> lambda$onExplosionDone$1(header, option));
+    }
+
+    // Carpet TIS Addition mixes into this lambda by the name Java 8 gave it, newer compilers number them differently
+    private BaseText[] lambda$onExplosionDone$1(List<BaseText> header, String option)
+    {
+        List<BaseText> messages = new ArrayList<>(header);
+        if ("brief".equals(option))
+        {
+            messages.add( c("d #" + explosionCountInCurretGT,"gb ->",
+                    Messenger.dblt("l", pos.x, pos.y, pos.z), (affectBlocks)?"m  (affects blocks)":"m  (doesn't affect blocks)" ));
+        }
+        if ("full".equals(option))
+        {
+            messages.add( c("d #" + explosionCountInCurretGT,"gb ->", Messenger.dblt("l", pos.x, pos.y, pos.z) ));
+            messages.add(c("w   affects blocks: ", "m " + this.affectBlocks));
+            messages.add(c("w   creates fire: ", "m " + this.createFire));
+            messages.add(c("w   power: ", "c " + this.power));
+            messages.add(c( "w   destruction: ",   "c " + this.blockDestructionType.name()));
+            if (impactedEntities.isEmpty())
             {
-                messages.add( c("d #" + explosionCountInCurretGT,"gb ->",
-                        Messenger.dblt("l", pos.x, pos.y, pos.z), (affectBlocks)?"m  (affects blocks)":"m  (doesn't affect blocks)" ));
+                messages.add(c("w   affected entities: ", "m None"));
             }
-            if ("full".equals(option))
+            else
             {
-                messages.add( c("d #" + explosionCountInCurretGT,"gb ->", Messenger.dblt("l", pos.x, pos.y, pos.z) ));
-                messages.add(c("w   affects blocks: ", "m " + this.affectBlocks));
-                messages.add(c("w   creates fire: ", "m " + this.createFire));
-                messages.add(c("w   power: ", "c " + this.power));
-                messages.add(c( "w   destruction: ",   "c " + this.blockDestructionType.name()));
-                if (impactedEntities.isEmpty())
+                messages.add(c("w   affected entities:"));
+                impactedEntities.forEach((k, v) ->
                 {
-                    messages.add(c("w   affected entities: ", "m None"));
-                }
-                else
-                {
-                    messages.add(c("w   affected entities:"));
-                    impactedEntities.forEach((k, v) ->
-                    {
-                        messages.add(c((k.pos.equals(pos))?"r   - TNT":"w   - ",
-                                Messenger.dblt((k.pos.equals(pos))?"r":"y", k.pos.x, k.pos.y, k.pos.z), "w  dV",
-                                Messenger.dblt("d", k.accel.x, k.accel.y, k.accel.z),
-                                "w  "+Registry.ENTITY_TYPE.getId(k.type).getPath(), (v>1)?"l ("+v+")":""
-                        ));
-                    });
-                }
+                    messages.add(c((k.pos.equals(pos))?"r   - TNT":"w   - ",
+                            Messenger.dblt((k.pos.equals(pos))?"r":"y", k.pos.x, k.pos.y, k.pos.z), "w  dV",
+                            Messenger.dblt("d", k.accel.x, k.accel.y, k.accel.z),
+                            "w  "+Registry.ENTITY_TYPE.getId(k.type).getPath(), (v>1)?"l ("+v+")":""
+                    ));
+                });
             }
-            return messages.toArray(new BaseText[0]);
-        });
+        }
+        return messages.toArray(new BaseText[0]);
     }
 
     public void onEntityImpacted(Entity entity, Vec3d accel)
