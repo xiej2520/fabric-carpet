@@ -12,7 +12,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.SpawnType;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.text.BaseText;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.DyeColor;
@@ -376,13 +375,6 @@ public class SpawnReporter
         if (entity.hasPassengers())
         {
             for (Entity e: entity.getPassengerList())
-            {
-                e.remove();
-            }
-        }
-        if (entity instanceof OcelotEntity)
-        {
-            for (Entity e: entity.getEntityWorld().getEntities(entity, entity.getBoundingBox()))
             {
                 e.remove();
             }
