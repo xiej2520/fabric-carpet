@@ -3,6 +3,8 @@ package carpet.patches;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.s2c.play.EntityPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySetHeadYawS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
@@ -18,6 +20,7 @@ import net.minecraft.server.network.ServerPlayerInteractionManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 import carpet.fakes.ServerPlayerEntityInterface;
 import carpet.utils.Messenger;
@@ -132,6 +135,21 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
         }
         super.tick();
         this.playerTick();
+    }
+
+    // fake players tick with the entities, and a world can't remove an entity while it ticks them
+    @Override
+    public Entity changeDimension(DimensionType newDimension)
+    {
+        World oldWorld = this.world;
+        this.server.send(new ServerTask(this.server.getTicks(), () -> {
+            if (this.removed || this.world != oldWorld) return;
+            super.changeDimension(newDimension);
+            this.onTeleportationDone(); // there is no client to confirm it
+            if (this.notInAnyWorld) // left the End, clients ask for the respawn after the credits
+                this.networkHandler.onClientStatus(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
+        }));
+        return this;
     }
 
     @Override
