@@ -185,7 +185,7 @@ public class PlayerCommand
             return true;
         }
         GameProfile profile = server.getUserCache().findByName(playerName);
-        if (manager.getUserBanList().contains(profile))
+        if (profile != null && manager.getUserBanList().contains(profile))
         {
             Messenger.m(context.getSource(), "r Player ", "rb " + playerName, "r  is banned");
             return true;
@@ -313,7 +313,7 @@ public class PlayerCommand
         }
         catch (CommandSyntaxException ignored) { }
 
-        if (sendingPlayer!=player && cantManipulate(context)) return 0;
+        if ((player == null || sendingPlayer!=player) && cantManipulate(context)) return 0;
         if (player.server.isOwner(player.getGameProfile()))
         {
             Messenger.m(context.getSource(), "r Cannot shadow single-player server owner");
