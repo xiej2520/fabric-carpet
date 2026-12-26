@@ -46,11 +46,11 @@ public abstract class ChunkTicketManager_spawnChunksMixin implements ChunkTicket
                     iter.remove();
                 }
             }
-            set.add(existingTicket);
         }
         // the reason we are removing the ticket this way is that there are sideeffects of removal
         if (existingTicket != null)
         {
+            set.add(existingTicket);
             removeTicket(pos, existingTicket);
         }
         // set optionally new spawn ticket
