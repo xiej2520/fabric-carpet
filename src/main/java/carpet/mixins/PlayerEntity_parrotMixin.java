@@ -61,7 +61,7 @@ public abstract class PlayerEntity_parrotMixin extends LivingEntity
               target = "Lnet/minecraft/entity/player/PlayerEntity;dropShoulderEntities()V"))
     private void cancelDropShoulderEntities2(PlayerEntity playerEntity)
     {
-    
+        if (!CarpetSettings.persistentParrots) this.dropShoulderEntities();
     }
     
     protected void dismount_left()
