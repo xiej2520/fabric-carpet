@@ -26,6 +26,7 @@ import carpet.patches.EntityPlayerMPFake;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Mixin(PlayerManager.class)
@@ -34,6 +35,10 @@ public abstract class PlayerManager_fakePlayersMixin
     @Shadow
     @Final
     private MinecraftServer server;
+
+    @Shadow
+    @Final
+    private Map<UUID, ServerPlayerEntity> playerMap;
 
     @Inject(method = "loadPlayerData", at = @At(value = "RETURN", shift = At.Shift.BEFORE))
     private void fixStartingPos(ServerPlayerEntity serverPlayerEntity_1, CallbackInfoReturnable<CompoundTag> cir)
@@ -56,6 +61,14 @@ public abstract class PlayerManager_fakePlayersMixin
         {
             return new ServerPlayNetworkHandler(this.server, clientConnection, playerIn);
         }
+    }
+
+    // a shadowed player is removed again when their connection closes, after the shadow joined
+    @Inject(method = "remove", at = @At("HEAD"), cancellable = true)
+    private void keepShadow(ServerPlayerEntity player, CallbackInfo ci)
+    {
+        if (!(player instanceof EntityPlayerMPFake) && this.playerMap.get(player.getUuid()) instanceof EntityPlayerMPFake)
+            ci.cancel();
     }
 
     // the player's mount leaves the world with them
