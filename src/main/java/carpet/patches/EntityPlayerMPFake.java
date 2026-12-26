@@ -30,6 +30,7 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
 {
     public Runnable fixStartingPosition = () -> {};
     public boolean isAShadow;
+    private boolean leaveVehicle;
 
     public static EntityPlayerMPFake createFake(String username, MinecraftServer server, double d0, double d1, double d2, double yaw, double pitch, DimensionType dimension, GameMode gamemode)
     {
@@ -46,8 +47,13 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
             gameprofile = SkullBlockEntity.loadProperties(gameprofile);
         }
         EntityPlayerMPFake instance = new EntityPlayerMPFake(server, worldIn, gameprofile, interactionManagerIn, false);
-        instance.fixStartingPosition = () -> instance.refreshPositionAndAngles(d0, d1, d2, (float) yaw, (float) pitch);
+        instance.fixStartingPosition = () -> {
+            instance.refreshPositionAndAngles(d0, d1, d2, (float) yaw, (float) pitch);
+            instance.leaveVehicle = true;
+        };
         server.getPlayerManager().onPlayerConnect(new NetworkManagerFake(NetworkSide.SERVERBOUND), instance);
+        // players come back on the vehicle they left on. TIS Addition's rejoin has no new position and keeps it
+        if (instance.leaveVehicle) instance.stopRiding();
         if (instance.dimension != dimension) //player was logged in in a different dimension
         {
             ServerWorld old_world = server.getWorld(instance.dimension);
@@ -62,6 +68,7 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
             worldIn.onPlayerChangeDimension(instance);
         }
         instance.setHealth(20.0F);
+        instance.fallDistance = 0.0F; // saved with the player, who may have left in the air
         instance.removed = false;
         instance.networkHandler.requestTeleport(d0, d1, d2, (float) yaw, (float) pitch);
         instance.stepHeight = 0.6F;
