@@ -7,12 +7,14 @@ import java.util.Random;
 
 import carpet.commands.*;
 import carpet.network.ServerNetworkHandler;
+import carpet.helpers.HopperCounter;
 import carpet.helpers.TickSpeed;
 import carpet.logging.LoggerRegistry;
 import carpet.script.CarpetScriptServer;
 import carpet.settings.SettingsManager;
 import carpet.logging.HUDController;
 import carpet.utils.MobAI;
+import carpet.utils.SpawnReporter;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.command.ServerCommandSource;
@@ -132,6 +134,8 @@ public class CarpetServer // static for now - easier to handle all around the co
         extensions.forEach(e -> e.onServerClosed(server));
         minecraft_server = null;
         TickSpeed.reset();
+        SpawnReporter.reset_all();
+        HopperCounter.clearAll();
     }
 
     public static void onServerDoneClosing(MinecraftServer server)

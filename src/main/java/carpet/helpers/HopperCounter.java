@@ -74,6 +74,15 @@ public class HopperCounter
         }
     }
 
+    public static void clearAll()
+    {
+        for (HopperCounter counter : COUNTERS.values())
+        {
+            counter.counter.clear();
+            counter.startTick = 0;
+        }
+    }
+
     public static List<BaseText> formatAll(MinecraftServer server, boolean realtime)
     {
         List<BaseText> text = new ArrayList<>();

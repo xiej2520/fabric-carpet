@@ -284,6 +284,14 @@ public class SpawnReporter
     {
         mock_spawns = false;
     }
+    public static void reset_all()
+    {
+        reset_spawn_stats(true);
+        stop_mocking();
+        mobcap_exponent = 0.0D;
+        lower_spawning_limit = null;
+        upper_spawning_limit = null;
+    }
     public static void reset_spawn_stats(boolean full)
     {
 
