@@ -141,13 +141,12 @@ public class CarpetEventServer
                 List<LazyValue> argv = argumentSupplier.get(); // empty for onTickDone
                 ServerCommandSource source = cmdSourceSupplier.get();
                 assert argv.size() == reqArgs;
-                List<Callback> fails = new ArrayList<>();
-                for (Callback call: callList)
+                // a copy, because the called functions can add and remove event handlers
+                for (Callback call: new ArrayList<>(callList))
                 {
                     if (!CarpetServer.scriptServer.runas(source, call.host, call.function, argv))
-                        fails.add(call);
+                        callList.remove(call);
                 }
-                for (Callback call : fails) callList.remove(call);
             }
         }
         public boolean addEventCall(ServerCommandSource source,  String hostName, String funName, Function<ScriptHost, Boolean> verifier)
