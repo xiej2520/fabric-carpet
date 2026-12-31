@@ -65,9 +65,6 @@
   "rule.extremeBehaviours.desc": "大幅度提升极端情况出现概率，仅用于测试",
   "rule.extremeBehaviours.extra.0": "发射器和投掷器将使用最大随机刻",
   
-  "rule.fastRedstoneDust.name": "红石粉卡顿优化",
-  "rule.fastRedstoneDust.desc": "红石粉卡顿优化 作者：Theosib",
-  
   "rule.fillLimit.name": "fill/clone上限更改",
   "rule.fillLimit.desc": "将fill/clone上限更改为自己需要的值",
   "rule.fillLimit.extra.0": "你必须在1-20M之间取一个值",

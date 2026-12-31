@@ -191,15 +191,7 @@ public class CarpetSettings
     @Rule( desc = "Merges stationary primed TNT entities", category = TNT )
     public static boolean mergeTNT = false;
 
-    @Rule(
-            desc = "Lag optimizations for redstone dust",
-            extra = {
-                    "by Theosib",
-                    ".. also fixes some locational behaviours or vanilla redstone MC-11193",
-                    "so behaviour of locational vanilla contraptions is not guaranteed"
-            },
-            category = {EXPERIMENTAL, OPTIMIZATION}
-    )
+    @Rule( desc = "Does nothing", category = {EXPERIMENTAL, OPTIMIZATION}, validate = AlwaysOffValidator.class )
     public static boolean fastRedstoneDust = false;
 
     @Rule(desc = "Only husks spawn in desert temples", category = FEATURE)

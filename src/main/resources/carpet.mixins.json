@@ -67,7 +67,6 @@
     "ServerPlayerEntityMixin",
     "PlayerManager_coreMixin",
     "PlayerManager_fakePlayersMixin",
-    "RedstoneWireBlockMixin",
     "CarpetBlockMixin",
     "SummonCommandMixin",
     "PistonHandler_pushLimitMixin",

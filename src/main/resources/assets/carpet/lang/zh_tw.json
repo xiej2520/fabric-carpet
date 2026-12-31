@@ -69,9 +69,6 @@
   "rule.extremeBehaviours.desc": "大幅度提升極端情況出現的概率，僅用於測試",
   "rule.extremeBehaviours.extra.0": "發射器和投擲器將使用最大隨機刻",
 
-  "rule.fastRedstoneDust.name": "紅石粉卡頓優化",
-  "rule.fastRedstoneDust.desc": "紅石粉卡頓優化 作者 Theosib",
-
   "rule.fillLimit.name": "fill/clone上限更改",
   "rule.fillLimit.desc": "將fill/clone上限更改為自己設定的值",
   "rule.fillLimit.extra.0": "你必須在1-2千萬之間取一個整數值",
