@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.s2c.play.EntityPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySetHeadYawS2CPacket;
@@ -11,6 +12,7 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.HungerManager;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -31,7 +33,7 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
 {
     public Runnable fixStartingPosition = () -> {};
     public boolean isAShadow;
-    private boolean leaveVehicle;
+    private DimensionType vehicleDimension;
 
     public static EntityPlayerMPFake createFake(String username, MinecraftServer server, double d0, double d1, double d2, double yaw, double pitch, DimensionType dimension, GameMode gamemode)
     {
@@ -50,24 +52,10 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
         EntityPlayerMPFake instance = new EntityPlayerMPFake(server, worldIn, gameprofile, interactionManagerIn, false);
         instance.fixStartingPosition = () -> {
             instance.refreshPositionAndAngles(d0, d1, d2, (float) yaw, (float) pitch);
-            instance.leaveVehicle = true;
+            instance.vehicleDimension = instance.dimension;
+            instance.dimension = dimension; // the world it joins, or it loads the new position in the one it left
         };
         server.getPlayerManager().onPlayerConnect(new NetworkManagerFake(NetworkSide.SERVERBOUND), instance);
-        // players come back on the vehicle they left on. TIS Addition's rejoin has no new position and keeps it
-        if (instance.leaveVehicle) instance.stopRiding();
-        if (instance.dimension != dimension) //player was logged in in a different dimension
-        {
-            ServerWorld old_world = server.getWorld(instance.dimension);
-            instance.dimension = dimension;
-            old_world.removePlayer(instance);
-            instance.removed = false;
-            //worldIn.spawnEntity(instance);
-            instance.setWorld(worldIn);
-            server.getPlayerManager().sendWorldInfo(instance, worldIn);
-            instance.networkHandler.requestTeleport(d0, d1, d2, (float) yaw, (float) pitch);
-            instance.interactionManager.setWorld(worldIn);
-            worldIn.onPlayerChangeDimension(instance);
-        }
         instance.setHealth(20.0F);
         instance.fallDistance = 0.0F; // saved with the player, who may have left in the air
         instance.removed = false;
@@ -79,6 +67,22 @@ public class EntityPlayerMPFake extends ServerPlayerEntity
         instance.getServerWorld().getChunkManager().updateCameraPosition(instance);
         instance.dataTracker.set(PLAYER_MODEL_PARTS, (byte) 0x7f); // show all model layers (incl. capes)
         return instance;
+    }
+
+    /**
+     * Players come back on the vehicle they left on. Fake ones with a new position leave it where it was.
+     * TIS Addition's rejoin has no new position and keeps it
+     */
+    public void returnVehicle(CompoundTag playerData)
+    {
+        if (vehicleDimension == null || playerData == null || !playerData.contains("RootVehicle", 10)) return;
+        CompoundTag vehicle = playerData.getCompound("RootVehicle").getCompound("Entity");
+        playerData.remove("RootVehicle");
+        ServerWorld vehicleWorld = server.getWorld(vehicleDimension);
+        EntityType.loadEntityWithPassengers(vehicle, vehicleWorld, e -> {
+            vehicleWorld.getChunk(e.getBlockPos()); // entities can't be added to unloaded chunks
+            return vehicleWorld.tryLoadEntity(e) ? e : null;
+        });
     }
 
     public static EntityPlayerMPFake createShadow(MinecraftServer server, ServerPlayerEntity player)

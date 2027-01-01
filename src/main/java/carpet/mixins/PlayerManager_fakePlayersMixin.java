@@ -40,12 +40,13 @@ public abstract class PlayerManager_fakePlayersMixin
     @Final
     private Map<UUID, ServerPlayerEntity> playerMap;
 
-    @Inject(method = "loadPlayerData", at = @At(value = "RETURN", shift = At.Shift.BEFORE))
+    @Inject(method = "loadPlayerData", at = @At("RETURN"))
     private void fixStartingPos(ServerPlayerEntity serverPlayerEntity_1, CallbackInfoReturnable<CompoundTag> cir)
     {
         if (serverPlayerEntity_1 instanceof EntityPlayerMPFake)
         {
             ((EntityPlayerMPFake) serverPlayerEntity_1).fixStartingPosition.run();
+            ((EntityPlayerMPFake) serverPlayerEntity_1).returnVehicle(cir.getReturnValue());
         }
     }
 
